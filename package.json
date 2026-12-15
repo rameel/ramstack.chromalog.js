@@ -24,7 +24,8 @@
   ],
   "scripts": {
     "build": "rolldown -c",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "log",
@@ -37,10 +38,11 @@
     "formatting"
   ],
   "devDependencies": {
-    "@types/node": "^25.1.0",
-    "rolldown": "1.0.0-rc.1",
-    "rolldown-plugin-dts": "^0.21.8",
-    "vitest": "^4.0.18"
+    "@types/node": "^26.6.12",
+    "rolldown": "^1.5.0",
+    "rolldown-plugin-dts": "^0.31.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "supports-color": "^10.2.2"
