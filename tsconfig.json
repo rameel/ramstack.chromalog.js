@@ -6,9 +6,11 @@
     "esModuleInterop": true,
     "declaration": true,
     "isolatedDeclarations": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"]
     }
-  }
+  },
+  "include": ["src", "tests"]
 }
