@@ -1,4 +1,4 @@
-import supports_color from "supports-color";
+import { styleText } from "node:util";
 import { create_default_highlighters } from "@/highlighters";
 import type { Highlighter } from "@/types";
 
@@ -9,10 +9,10 @@ const default_highlighters = create_default_highlighters();
  *
  * @param value - The input string to highlight.
  * @param highlighters - The complete list of highlighters. Omit it to use the built-in ones.
- * @returns The highlighted string, or the original input when the terminal does not support colors.
+ * @returns The highlighted string, or the original input when stdout does not support colors.
  */
 export function highlight(value: string, highlighters?: readonly Highlighter[]): string {
-    if (!supports_color.stdout) {
+    if (!supports_color(process.stdout)) {
         return value;
     }
 
@@ -63,6 +63,11 @@ export function highlight(value: string, highlighters?: readonly Highlighter[]):
     }
 
     return builder.join("");
+}
+
+function supports_color(stream: NodeJS.WriteStream): boolean {
+    // styleText checks the stream, FORCE_COLOR and NO_COLOR, and leaves the text unchanged without color support.
+    return styleText("red", "x", { stream }) !== "x";
 }
 
 function gather_matches(value: string, highlighter: Highlighter, matches: MatchResult[]) {
