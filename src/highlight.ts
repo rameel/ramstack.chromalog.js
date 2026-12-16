@@ -1,6 +1,6 @@
-import supports_color from "supports-color";
+import { styleText } from "node:util";
 import { create_default_highlighters } from "@/highlighters";
-import type { Highlighter } from "@/types";
+import type { Highlighter, HighlightOptions } from "@/types";
 
 const default_highlighters = create_default_highlighters();
 
@@ -8,16 +8,20 @@ const default_highlighters = create_default_highlighters();
  * Applies highlighters to the specified string.
  *
  * @param value - The input string to highlight.
- * @param highlighters - The complete list of highlighters. Omit it to use the built-in ones.
- * @returns The highlighted string, or the original input when the terminal does not support colors.
+ * @param options - The complete list of highlighters or options for this call.
+ * @returns The highlighted string, or the original input when highlighting is disabled.
  */
-export function highlight(value: string, highlighters?: readonly Highlighter[]): string {
-    if (!supports_color.stdout) {
+export function highlight(value: string, options?: readonly Highlighter[] | HighlightOptions): string {
+    const settings: HighlightOptions = is_highlighter_list(options) ? { highlighters: options } : options ?? {};
+    const { highlighters = default_highlighters, stream = "stdout" } = settings;
+    const enabled = settings.enabled ?? supports_color(process[stream]);
+
+    if (!enabled) {
         return value;
     }
 
     const matches: MatchResult[] = [];
-    for (const highlighter of highlighters ?? default_highlighters) {
+    for (const highlighter of highlighters) {
         gather_matches(value, highlighter, matches);
     }
 
@@ -63,6 +67,15 @@ export function highlight(value: string, highlighters?: readonly Highlighter[]):
     }
 
     return builder.join("");
+}
+
+function supports_color(stream: NodeJS.WriteStream): boolean {
+    // styleText checks the stream, FORCE_COLOR and NO_COLOR, and leaves the text unchanged without color support.
+    return styleText("red", "x", { stream }) !== "x";
+}
+
+function is_highlighter_list(options?: readonly Highlighter[] | HighlightOptions): options is readonly Highlighter[] {
+    return Array.isArray(options);
 }
 
 function gather_matches(value: string, highlighter: Highlighter, matches: MatchResult[]) {

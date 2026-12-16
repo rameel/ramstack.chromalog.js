@@ -12,6 +12,8 @@ A small and simple library for log highlighting before printing text to the term
 npm install @ramstack/chromalog
 ```
 
+Requires Node.js 22.13 or later.
+
 
 ## Basic usage
 Call `highlight` with a string to use the built-in highlighters.
@@ -215,20 +217,41 @@ For example, place a custom highlighter for `ERROR` before the defaults to win a
 
 
 ## Color support
-`@ramstack/chromalog` respects terminal color support automatically.
+The second argument to `highlight` can also be a `HighlightOptions` object. Its optional `highlighters` array works just like a directly supplied array. Omit it to use the defaults.
 
-Colors are **disabled** when:
-- the terminal does not support colors
-- Node.js is started with `--no-color`
-- `NO_COLOR` environment variable is set
+```ts
+import { highlight, type HighlightOptions } from "@ramstack/chromalog";
 
-In these cases, the original text is returned without any modifications.
+const options: HighlightOptions = { stream: "stderr" };
+console.error(highlight("ERROR Request failed", options));
 
-Colors can be forced when:
-- Node.js is started with `--color`
-- `FORCE_COLOR=true` environment variable is set
+console.log(highlight("INFO Plain text", { enabled: false }));
+```
 
-This behavior follows standard Node.js and ecosystem conventions.
+`highlight` returns a string. The `stream` option only selects which stream to check for color support. The default is `"stdout"`.
+
+1. `enabled: true` runs the highlighters unconditionally. `enabled: false` returns the original text without calling them.
+2. Otherwise, the `FORCE_COLOR` environment variable decides for any stream. `FORCE_COLOR=1` enables highlighting, and `FORCE_COLOR=0` disables it.
+3. Otherwise, a nonempty `NO_COLOR` environment variable disables highlighting. In Node.js 22, an empty value disables it too.
+4. Otherwise, highlighting is enabled when the selected stream is a terminal with color support, as detected by Node.js.
+
+The library does not read command-line flags. To support `--color` and `--no-color`, parse them in your application and pass the result as `enabled`. When neither flag is present, the value is `undefined` and the detection above applies.
+
+```ts
+import { parseArgs } from "node:util";
+import { highlight } from "@ramstack/chromalog";
+
+const { values } = parseArgs({
+  options: { color: { type: "boolean" } },
+  allowNegative: true
+});
+
+console.log(highlight("INFO Server started", { enabled: values.color }));
+```
+
+In worker threads, the standard streams are not terminals, so highlighting is off by default. Check color support in the main thread and pass it to the worker as `enabled`.
+
+Third-party styling functions may perform their own color detection.
 
 
 ## Notes

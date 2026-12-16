@@ -2,6 +2,7 @@ export type {
     DefaultHighlighterName,
     DefaultHighlighterOverrides,
     Highlighter,
+    HighlightOptions,
     KeywordOptions
 } from "@/types";
 export { highlight } from "@/highlight";
