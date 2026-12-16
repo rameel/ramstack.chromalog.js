@@ -30,4 +30,16 @@ describe("unix process", () => {
             highlight("Process node.js/worker[43]: working", [highlighter])
         ).toBe("Process [proc: node.js/worker][43]: working");
     });
+
+    test("handles a long token without quadratic backtracking", () => {
+        const highlighter = create_unix_process_highlighter(s => `[proc: ${s}]`);
+        const token = "aB3x".repeat(12_500);
+
+        const start = performance.now();
+        expect(highlight(token, [highlighter])).toBe(token);
+        expect(highlight(`${token}[1]`, [highlighter])).toBe(`[proc: ${token}][1]`);
+
+        // A linear scan takes a few milliseconds, a quadratic one takes seconds.
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
 });
