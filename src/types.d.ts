@@ -51,3 +51,15 @@ export interface KeywordOptions {
     /** Case-sensitive literal words. A function adds or restyles a word, false removes it. */
     words?: Readonly<Record<string, Highlighter["apply"] | false | undefined>>;
 }
+
+/** Options for highlighting a string. */
+export interface HighlightOptions {
+    /** The complete list to use. Omit it for the defaults, or pass an empty list to disable all matches. */
+    highlighters?: readonly Highlighter[];
+
+    /** Stream used for automatic color detection. Defaults to stdout. */
+    stream?: "stdout" | "stderr";
+
+    /** Override NO_COLOR and stream detection. When false, no highlighters run. */
+    enabled?: boolean | undefined;
+}

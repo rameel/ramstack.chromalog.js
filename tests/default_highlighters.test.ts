@@ -42,6 +42,7 @@ test("combine an extra highlighter with replacements, omissions and defaults", (
 
     const expected = "\x1b[36mINFO\x1b[39m !E404 items[<0>]";
     expect(highlight("INFO E404 items[0]", highlighters)).toBe(expected);
+    expect(highlight("INFO E404 items[0]", { highlighters })).toBe(expected);
 });
 
 test("a function restyles a built-in highlighter and keeps its expression and order", () => {
