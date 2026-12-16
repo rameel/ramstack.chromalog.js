@@ -32,3 +32,9 @@ export interface Highlighter {
      */
     apply: (m: string) => string;
 }
+
+/** Options for the keyword highlighter. */
+export interface KeywordOptions {
+    /** Case-sensitive literal words. A function adds or restyles a word, false removes it. */
+    words?: Readonly<Record<string, Highlighter["apply"] | false | undefined>>;
+}

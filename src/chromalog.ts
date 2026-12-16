@@ -1,4 +1,4 @@
-export type { Highlighter } from "@/types";
+export type { Highlighter, KeywordOptions } from "@/types";
 export { highlight } from "@/highlight";
 export {
     create_date_highlighter as createDateHighlighter,
