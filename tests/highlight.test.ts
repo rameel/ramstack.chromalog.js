@@ -49,6 +49,7 @@ test("OSC hyperlinks and titles are preserved while their visible text is highli
         expect(highlight(`${open}order${close}`)).toBe(`${open}order${close}`);
         expect(highlight(`${open}42 items${close} 17`))
             .toBe(`${open}\x1b[34m42\x1b[39m items${close} \x1b[34m17\x1b[39m`);
+        expect(highlight(open + url + close)).toBe(`${open}\x1b[32m${url}\x1b[39m${close}`);
         expect(highlight(`${start}0;build 42${end}`)).toBe(`${start}0;build 42${end}`);
     }
 });

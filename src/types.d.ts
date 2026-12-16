@@ -35,8 +35,8 @@ export interface Highlighter {
 
 /** Names of the built-in highlighters, in their default order. */
 export type DefaultHighlighterName =
-    | "date" | "datetimeIso" | "guid" | "ip4" | "keyword" | "number"
-    | "string" | "time" | "unixPath" | "unixProcess" | "windowsPath";
+    | "date" | "datetimeIso" | "guid" | "ip4" | "ip6" | "keyword" | "number"
+    | "string" | "time" | "unixPath" | "unixProcess" | "url" | "version" | "windowsPath";
 
 /**
  * Changes to the built-in highlighters by name. A function restyles a highlighter,

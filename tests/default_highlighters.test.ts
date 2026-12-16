@@ -1,7 +1,11 @@
 import { expect, test } from "vitest";
 import {
     createDefaultHighlighters,
+    createIp6Highlighter,
     createNumberHighlighter,
+    createStringHighlighter,
+    createUrlHighlighter,
+    createVersionHighlighter,
     highlight,
     type DefaultHighlighterOverrides,
     type Highlighter
@@ -13,7 +17,7 @@ test("each default list has its own highlighters and expressions", () => {
     const text = "INFO 2026-12-16 12:34:56 items[0] 42ms /tmp";
 
     expect(highlight(text, first)).toBe(highlight(text));
-    expect(first).toHaveLength(11);
+    expect(first).toHaveLength(14);
     first.forEach((highlighter, index) => {
         expect(highlighter).not.toBe(second[index]);
         expect(highlighter.regex).not.toBe(second[index].regex);
@@ -68,4 +72,23 @@ test("unknown highlighter names produce an actionable error in JavaScript", () =
 test("only own properties override built-in highlighters", () => {
     const overrides = Object.create({ number: false });
     expect(highlight("42", createDefaultHighlighters(overrides))).toBe("\x1b[34m42\x1b[39m");
+});
+
+test("URL, IPv6 and version highlighting is on by default and can be disabled", () => {
+    const text = "https://example.org ::1 v1.2.3";
+    expect(highlight(text)).toBe("\x1b[32mhttps://example.org\x1b[39m \x1b[36m::1\x1b[39m \x1b[35mv1.2.3\x1b[39m");
+    const highlighters = createDefaultHighlighters({ url: false, ip6: false, version: false, number: false });
+    expect(highlight(text, highlighters)).toBe(text);
+});
+
+test("whole URLs and quoted strings take precedence over embedded values", () => {
+    const highlighters = createDefaultHighlighters({
+        url: createUrlHighlighter(s => `[url ${s}]`),
+        ip6: createIp6Highlighter(s => `[ip6 ${s}]`),
+        version: createVersionHighlighter(s => `[version ${s}]`),
+        string: createStringHighlighter(s => `[string ${s}]`)
+    });
+    const url = "https://[::1]:443/v1.2.3?active=true";
+    expect(highlight(`${url} ::1 v1.2.3 "${url}"`, highlighters))
+        .toBe(`[url ${url}] [ip6 ::1] [version v1.2.3] [string "${url}"]`);
 });
