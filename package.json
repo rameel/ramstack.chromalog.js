@@ -35,6 +35,7 @@
     "highlighting",
     "colors",
     "terminal",
+    "ansi",
     "formatting"
   ],
   "devDependencies": {
