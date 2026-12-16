@@ -4,7 +4,7 @@ export default [{
     input: "src/chromalog.ts",
     platform: "node",
     external(id) {
-        const is_internal = id.startsWith('@')
+        const is_internal = id.startsWith('@/')
             || id.startsWith('./')
             || id.startsWith('/');
         return !is_internal;
