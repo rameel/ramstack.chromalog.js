@@ -19,7 +19,8 @@ export interface Highlighter {
     /**
      * Regular expression used to find matches in the input string.
      *
-     * The expression is expected to be global (`/g`).
+     * Matching starts at zero and finds all matches, even without `/g`.
+     * The original expression's `lastIndex` is preserved.
      */
     regex: RegExp;
 

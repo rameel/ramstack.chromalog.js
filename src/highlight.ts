@@ -75,7 +75,13 @@ export function highlight(value: string, rules?: Highlighter[]): string {
 }
 
 function gather_matches(str: string, highlighter: Highlighter, matches: MatchResult[]) {
-    for (let match of str.matchAll(highlighter.regex)) {
+    let regex = highlighter.regex;
+
+    if (!regex.global || regex.lastIndex !== 0) {
+        regex = new RegExp(regex.source, regex.global ? regex.flags : regex.flags + "g");
+    }
+
+    for (let match of str.matchAll(regex)) {
         if (match[0].length > 0) {
             matches.push({
                 order: highlighter.order ?? 0,
