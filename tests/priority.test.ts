@@ -26,3 +26,11 @@ test("highlighter priorities (order)", () => {
         highlight("_abc_", [h1, h2])
     ).toBe("[h2: _abc_]");
 });
+
+test("the first highlighter wins a complete tie", () => {
+    const first = { regex: /abc/g, apply: () => "first" };
+    const second = { regex: /abc/g, order: 0, apply: () => "second" };
+
+    expect(highlight("abc", [first, second])).toBe("first");
+    expect(highlight("abc", [second, first])).toBe("second");
+});

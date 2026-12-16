@@ -16,6 +16,14 @@ test("a non-global expression finds every match and retains other flags", () => 
     expect(regex.flags).toBe("i");
 });
 
+test("null means the defaults for JavaScript callers", () => {
+    expect(highlight("42", null as unknown as undefined)).toBe("\x1b[34m42\x1b[39m");
+});
+
+test("an explicit empty array disables the defaults", () => {
+    expect(highlight("INFO 42", [])).toBe("INFO 42");
+});
+
 test("ANSI sequences are preserved for default and custom highlighters", () => {
     const text = "\x1b[31mError\x1b[0m";
     const number = createNumberHighlighter(s => `[${s}]`);
