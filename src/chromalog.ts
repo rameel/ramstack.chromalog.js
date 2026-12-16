@@ -1,6 +1,12 @@
-export type { Highlighter, KeywordOptions } from "@/types";
+export type {
+    DefaultHighlighterName,
+    DefaultHighlighterOverrides,
+    Highlighter,
+    KeywordOptions
+} from "@/types";
 export { highlight } from "@/highlight";
 export {
+    create_default_highlighters as createDefaultHighlighters,
     create_date_highlighter as createDateHighlighter,
     create_datetime_iso_highlighter as createDatetimeIsoHighlighter,
     create_guid_highlighter as createGuidHighlighter,

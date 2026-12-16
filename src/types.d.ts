@@ -33,6 +33,19 @@ export interface Highlighter {
     apply: (m: string) => string;
 }
 
+/** Names of the built-in highlighters, in their default order. */
+export type DefaultHighlighterName =
+    | "date" | "datetimeIso" | "guid" | "ip4" | "keyword" | "number"
+    | "string" | "time" | "unixPath" | "unixProcess" | "windowsPath";
+
+/**
+ * Changes to the built-in highlighters by name. A function restyles a highlighter,
+ * a highlighter object replaces it, false removes it, and undefined keeps the default.
+ */
+export type DefaultHighlighterOverrides = Partial<
+    Record<DefaultHighlighterName, Highlighter | Highlighter["apply"] | false | undefined>
+>;
+
 /** Options for the keyword highlighter. */
 export interface KeywordOptions {
     /** Case-sensitive literal words. A function adds or restyles a word, false removes it. */

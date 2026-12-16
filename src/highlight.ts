@@ -1,49 +1,23 @@
-import type { Highlighter } from "@/types";
 import supports_color from "supports-color";
-import {
-    create_date_highlighter,
-    create_datetime_iso_highlighter,
-    create_guid_highlighter,
-    create_ip4_highlighter,
-    create_keyword_highlighter,
-    create_number_highlighter,
-    create_string_highlighter,
-    create_time_highlighter,
-    create_unix_path_highlighter,
-    create_unix_process_highlighter,
-    create_windows_path_highlighter
-} from "@/highlighters";
+import { create_default_highlighters } from "@/highlighters";
+import type { Highlighter } from "@/types";
 
-const default_rules: Highlighter[] = [
-    create_date_highlighter(),
-    create_datetime_iso_highlighter(),
-    create_guid_highlighter(),
-    create_ip4_highlighter(),
-    create_keyword_highlighter(),
-    create_number_highlighter(),
-    create_string_highlighter(),
-    create_time_highlighter(),
-    create_unix_path_highlighter(),
-    create_unix_process_highlighter(),
-    create_windows_path_highlighter()
-];
+const default_highlighters = create_default_highlighters();
 
 /**
- * Applies highlighting rules to the specified string.
- *
- * If no rules are provided, a default set of built-in highlighters is used.
+ * Applies highlighters to the specified string.
  *
  * @param value - The input string to highlight.
- * @param rules - Optional list of highlighter rules to apply.
- * @returns The highlighted string.
+ * @param highlighters - The complete list of highlighters. Omit it to use the built-in ones.
+ * @returns The highlighted string, or the original input when the terminal does not support colors.
  */
-export function highlight(value: string, rules?: Highlighter[]): string {
+export function highlight(value: string, highlighters?: readonly Highlighter[]): string {
     if (!supports_color.stdout) {
         return value;
     }
 
     const matches: MatchResult[] = [];
-    for (const highlighter of rules ?? default_rules) {
+    for (const highlighter of highlighters ?? default_highlighters) {
         gather_matches(value, highlighter, matches);
     }
 
