@@ -1,17 +1,5 @@
-import {
-    create_date_highlighter,
-    create_datetime_iso_highlighter,
-    create_guid_highlighter,
-    create_ip4_highlighter,
-    create_keyword_highlighter,
-    create_number_highlighter,
-    create_string_highlighter,
-    create_time_highlighter,
-    create_unix_path_highlighter,
-    create_unix_process_highlighter,
-    create_windows_path_highlighter
-} from "@/highlighters";
-
+export type { Highlighter } from "@/types";
+export { highlight } from "@/highlight";
 export {
     create_date_highlighter as createDateHighlighter,
     create_datetime_iso_highlighter as createDatetimeIsoHighlighter,
@@ -24,5 +12,4 @@ export {
     create_unix_path_highlighter as createUnixPathHighlighter,
     create_unix_process_highlighter as createUnixProcessHighlighter,
     create_windows_path_highlighter as createWindowsPathHighlighter
-}
-export * from "@/highlight"
+} from "@/highlighters";
