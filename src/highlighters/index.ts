@@ -1,9 +1,12 @@
 import type { DefaultHighlighterName, DefaultHighlighterOverrides, Highlighter } from "@/types";
 import { create_date_highlighter } from "@/highlighters/create_date_highlighter";
 import { create_datetime_iso_highlighter } from "@/highlighters/create_datetime_iso_highlighter";
+import { create_duration_highlighter } from "@/highlighters/create_duration_highlighter";
 import { create_guid_highlighter } from "@/highlighters/create_guid_highlighter";
+import { create_http_status_highlighter } from "@/highlighters/create_http_status_highlighter";
 import { create_ip4_highlighter } from "@/highlighters/create_ip4_highlighter";
 import { create_ip6_highlighter } from "@/highlighters/create_ip6_highlighter";
+import { create_key_highlighter } from "@/highlighters/create_key_highlighter";
 import { create_keyword_highlighter } from "@/highlighters/create_keyword_highlighter";
 import { create_number_highlighter } from "@/highlighters/create_number_highlighter";
 import { create_string_highlighter } from "@/highlighters/create_string_highlighter";
@@ -17,9 +20,12 @@ import { create_windows_path_highlighter } from "@/highlighters/create_windows_p
 export {
     create_date_highlighter,
     create_datetime_iso_highlighter,
+    create_duration_highlighter,
     create_guid_highlighter,
+    create_http_status_highlighter,
     create_ip4_highlighter,
     create_ip6_highlighter,
+    create_key_highlighter,
     create_keyword_highlighter,
     create_number_highlighter,
     create_string_highlighter,

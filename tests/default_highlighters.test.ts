@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
 import {
     createDefaultHighlighters,
+    createDurationHighlighter,
+    createHttpStatusHighlighter,
     createIp6Highlighter,
+    createKeyHighlighter,
     createNumberHighlighter,
     createStringHighlighter,
+    createTimeHighlighter,
     createUrlHighlighter,
     createVersionHighlighter,
     highlight,
@@ -91,4 +95,25 @@ test("whole URLs and quoted strings take precedence over embedded values", () =>
     const url = "https://[::1]:443/v1.2.3?active=true";
     expect(highlight(`${url} ::1 v1.2.3 "${url}"`, highlighters))
         .toBe(`[url ${url}] [ip6 ::1] [version v1.2.3] [string "${url}"]`);
+});
+
+test("keys, HTTP status codes and durations are opt-in and compose with the defaults", () => {
+    expect(highlight("status=503 elapsed=120ms")).toBe("status=\x1b[34m503\x1b[39m elapsed=\x1b[34m120ms\x1b[39m");
+
+    const defaults = createDefaultHighlighters({
+        number: createNumberHighlighter(s => `[number ${s}]`),
+        time: createTimeHighlighter(s => `[time ${s}]`)
+    });
+    const optional = [
+        createKeyHighlighter(s => `[key ${s}]`),
+        createHttpStatusHighlighter(s => `[status ${s}]`),
+        createDurationHighlighter(s => `[duration ${s}]`)
+    ];
+    const text = "14:30:00 status=503 elapsed=120ms timeout=3 m retries=2 ERROR=1";
+    const expected = "[time 14:30:00] [key status]=[status 503] [key elapsed]=[duration 120ms] "
+        + "[key timeout]=[duration 3 m] [key retries]=[number 2] [key ERROR]=[number 1]";
+
+    // The optional highlighters win exact ties regardless of their position in the list.
+    expect(highlight(text, [...optional, ...defaults])).toBe(expected);
+    expect(highlight(text, [...defaults, ...optional])).toBe(expected);
 });
