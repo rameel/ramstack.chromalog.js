@@ -33,6 +33,12 @@ describe("path", () => {
         }
     });
 
+    test("skips URL and comment prefixes while matching ordinary paths", () => {
+        const highlighter = create_unix_path_highlighter(s => `[${s}]`);
+        const text = "https://example.com/api/v1 // comment /var/log";
+        expect(highlight(text, [highlighter])).toBe("https://example.com/api/v1 // comment [/var/log]");
+    });
+
     test("highlights windows path ", () => {
         const highlighter = create_windows_path_highlighter(s => `[path: ${s}]`);
         const values = [

@@ -55,4 +55,17 @@ describe("date", () => {
             expect(highlight(`start: ${date}`, [highlighter])).toBe(`start: ${date}`);
         }
     });
+
+    test("does not match inside longer numbers or words", () => {
+        const highlighter = create_date_highlighter(() => "date");
+        const text = "1234-56-7890 foo31-01-2024 31-01-20245";
+        expect(highlight(text, [highlighter])).toBe(text);
+    });
+
+    test("matches a date followed by a letter or an underscore", () => {
+        const highlighter = create_date_highlighter(s => `[${s}]`);
+        expect(
+            highlight("2024-01-31T12 2024-01-31_report 31-01-2024T12", [highlighter])
+        ).toBe("[2024-01-31]T12 [2024-01-31]_report [31-01-2024]T12");
+    });
 });

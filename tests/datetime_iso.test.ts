@@ -19,6 +19,14 @@ describe("datetime_iso", () => {
         ).toBe("Local time: [iso: 2023-05-15T10:00:00+03:00].");
     });
 
+    test("seconds are optional", () => {
+        const highlighter = create_datetime_iso_highlighter(s => `[iso: ${s}]`);
+
+        for (const value of ["2024-01-31T12:45", "2024-01-31T12:45Z", "2024-01-31T12:45+03:00"]) {
+            expect(highlight(`at ${value}, done`, [highlighter])).toBe(`at [iso: ${value}], done`);
+        }
+    });
+
     test("highlights multiple dates in one string", () => {
         const highlighter = create_datetime_iso_highlighter(s => `[iso: ${s}]`);
         const input = "From 2022-01-01T00:00:00Z to 2022-12-31T23:59:59Z";

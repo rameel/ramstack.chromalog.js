@@ -1,64 +1,52 @@
-import type { Highlighter } from "@/types";
 import supports_color from "supports-color";
-import {
-    create_date_highlighter,
-    create_datetime_iso_highlighter,
-    create_guid_highlighter,
-    create_ip4_highlighter,
-    create_keyword_highlighter,
-    create_number_highlighter,
-    create_string_highlighter,
-    create_time_highlighter,
-    create_unix_path_highlighter,
-    create_unix_process_highlighter,
-    create_windows_path_highlighter
-} from "@/highlighters";
+import { create_default_highlighters } from "@/highlighters";
+import type { Highlighter } from "@/types";
 
-const default_rules: Highlighter[] = [
-    create_date_highlighter(),
-    create_datetime_iso_highlighter(),
-    create_guid_highlighter(),
-    create_ip4_highlighter(),
-    create_keyword_highlighter(),
-    create_number_highlighter(),
-    create_string_highlighter(),
-    create_time_highlighter(),
-    create_unix_path_highlighter(),
-    create_unix_process_highlighter(),
-    create_windows_path_highlighter()
-];
+const default_highlighters = create_default_highlighters();
 
 /**
- * Applies highlighting rules to the specified string.
- *
- * If no rules are provided, a default set of built-in highlighters is used.
+ * Applies highlighters to the specified string.
  *
  * @param value - The input string to highlight.
- * @param rules - Optional list of highlighter rules to apply.
- * @returns The highlighted string.
+ * @param highlighters - The complete list of highlighters. Omit it to use the built-in ones.
+ * @returns The highlighted string, or the original input when the terminal does not support colors.
  */
-export function highlight(value: string, rules?: Highlighter[]): string {
+export function highlight(value: string, highlighters?: readonly Highlighter[]): string {
     if (!supports_color.stdout) {
         return value;
     }
 
-    let matches: MatchResult[] = [];
-
-    for (let rule of rules ?? default_rules) {
-        gather_matches(value, rule, matches);
+    const matches: MatchResult[] = [];
+    for (const highlighter of highlighters ?? default_highlighters) {
+        gather_matches(value, highlighter, matches);
     }
 
-    matches.sort((a, b) => {
-        if (a.start !== b.start) return a.start - b.start;
-        if (a.count !== b.count) return b.count - a.count;
-        return a.order - b.order;
-    });
+    if (matches.length === 0) {
+        return value;
+    }
 
+    // Stable sort preserves highlighter order when all three keys are equal.
+    matches.sort((a, b) => a.start - b.start || b.end - a.end || a.order - b.order);
+
+    // Walk ANSI control sequences in parallel with the sorted matches: CSI (colors, cursor)
+    // and OSC (hyperlinks, titles). An OSC payload cannot contain control characters,
+    // so an unterminated sequence never extends past the end of the line.
+    const ansi = /(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]|(?:\x1b\]|\x9d)[^\x00-\x1f\x7f-\x9f]*(?:\x07|\x1b\\|\x9c)/g;
+    let sequence = ansi.exec(value);
     let pos = 0;
-    let builder = [];
 
-    for (let match of matches) {
+    const builder: string[] = [];
+
+    for (const match of matches) {
         if (match.start < pos) {
+            continue;
+        }
+
+        while (sequence && sequence.index + sequence[0].length <= match.start) {
+            sequence = ansi.exec(value);
+        }
+
+        if (sequence && sequence.index < match.end) {
             continue;
         }
 
@@ -66,26 +54,32 @@ export function highlight(value: string, rules?: Highlighter[]): string {
             builder.push(value.slice(pos, match.start));
         }
 
-        builder.push(match.apply());
-        pos = match.start + match.count;
+        builder.push(match.highlighter.apply(match.value));
+        pos = match.end;
     }
 
-    pos < value.length && builder.push(value.slice(pos));
+    if (pos < value.length) {
+        builder.push(value.slice(pos));
+    }
+
     return builder.join("");
 }
 
-function gather_matches(str: string, highlighter: Highlighter, matches: MatchResult[]) {
-    for (let match of str.matchAll(highlighter.regex)) {
+function gather_matches(value: string, highlighter: Highlighter, matches: MatchResult[]) {
+    let regex = highlighter.regex;
+
+    if (!regex.global || regex.lastIndex !== 0) {
+        regex = new RegExp(regex.source, regex.global ? regex.flags : regex.flags + "g");
+    }
+
+    for (const match of value.matchAll(regex)) {
         if (match[0].length > 0) {
             matches.push({
                 order: highlighter.order ?? 0,
                 start: match.index,
-                count: match[0].length,
+                end: match.index + match[0].length,
                 value: match[0],
-                style: highlighter,
-                apply() {
-                    return this.style.apply(this.value);
-                }
+                highlighter
             });
         }
     }
@@ -94,8 +88,7 @@ function gather_matches(str: string, highlighter: Highlighter, matches: MatchRes
 interface MatchResult {
     order: number;
     start: number;
-    count: number;
+    end: number;
     value: string;
-    style: Highlighter;
-    apply: () => string
+    highlighter: Highlighter;
 }
